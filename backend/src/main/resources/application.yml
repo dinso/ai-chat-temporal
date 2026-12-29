@@ -8,7 +8,7 @@ spring:
     problemdetails:
       enabled: true          # errors come back as RFC 9457 JSON ({"detail": "..."})
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/chat}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/chat}
     username: ${DB_USER:chat}
     password: ${DB_PASSWORD:chat}
   ai:
@@ -26,7 +26,7 @@ spring:
     workers:
       - task-queue: chat-queue
     workers-auto-discovery:
-      packages:
+      workflow-packages:
         - com.example.chat.workflow
 
 app:

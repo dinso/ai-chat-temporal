@@ -9,19 +9,29 @@ React (Vite) --/api--> Spring Boot --start workflow--> Temporal --> worker (same
                           +-- Postgres (Flyway) <---------------------+- activity: save reply (idempotent)
 ```
 
-## Run it
+## Setup
 
-Prerequisites: Java 21, Maven, Node 20+, Docker.
+Prerequisites: Java 25, Maven, Node 20+, Docker.
 
 ```bash
 cp .env.example .env            # set OPENAI_API_KEY (or the Ollama values), keep APP_JWT_SECRET 32+ chars
+mkdir -p .temporal-data
 docker compose up -d            # Postgres :5432, Temporal :7233, Temporal UI http://localhost:8233
-
 cd backend
 set -a; source ../.env; set +a
-mvn spring-boot:run             # Flyway runs the migrations on startup
+```
 
-cd ../frontend
+## Run
+
+```bash
+cd backend
+set -a
+source ../.env
+set +a
+mvn spring-boot:run             # Flyway runs the migrations on startup
+```
+```bash
+cd frontend
 npm install
 npm run dev                     # http://localhost:5173
 ```
