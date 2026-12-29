@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: chat-backend
+  threads:
+    virtual:
+      enabled: true          # request threads block on the Temporal workflow result; virtual threads make that cheap
+  mvc:
+    problemdetails:
+      enabled: true          # errors come back as RFC 9457 JSON ({"detail": "..."})
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chat}
+    username: ${DB_USER:chat}
+    password: ${DB_PASSWORD:chat}
+  ai:
+    model:
+      embedding: none        # add an embedding model when RAG arrives
+    openai:
+      api-key: ${OPENAI_API_KEY:not-set}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+      chat:
+        model: ${OPENAI_MODEL:gpt-5.4-mini}
+  temporal:
+    connection:
+      target: ${TEMPORAL_TARGET:127.0.0.1:7233}
+    namespace: default
+    workers:
+      - task-queue: chat-queue
+    workers-auto-discovery:
+      packages:
+        - com.example.chat.workflow
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:}
+    ttl: 12h
+  chat:
+    history-limit: 30
+    system-prompt: >
+      You are a helpful assistant. Answer clearly and concisely.
+      Use Markdown for code and lists.
+
+server:
+  port: 8080

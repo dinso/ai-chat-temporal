@@ -1,0 +1,31 @@
+# Local infrastructure: Postgres for app data, Temporal dev server (+ UI on :8233).
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: chat
+      POSTGRES_USER: chat
+      POSTGRES_PASSWORD: chat
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata19:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat -d chat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  temporal:
+    # Dev server with embedded SQLite. Pin a tag once you settle on a version;
+    # switch to the Postgres-backed auto-setup stack when you move beyond local dev.
+    image: temporalio/temporal:latest
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/data/temporal.db"]
+    ports:
+      - "7233:7233"   # gRPC (workers and clients)
+      - "8233:8233"   # Web UI
+    volumes:
+      - ./.temporal-data:/data
+
+volumes:
+  pgdata19:
